@@ -1,21 +1,31 @@
 {
   "name": "appointment-app",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Appointment booking system: public booking page with a live calendar, email confirmations and reminders, and an admin dashboard.",
+  "private": true,
+  "type": "module",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "demo": "node tests/helpers/demo-server.js",
+    "test": "node --test --test-concurrency=3"
+  },
+  "engines": {
+    "node": ">=20.19.0"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "body-parser": "^2.2.0",
-    "cors": "^2.8.5",
     "dotenv": "^17.2.1",
     "express": "^5.1.0",
     "mongoose": "^9.0.0",
-    "node-cron": "^4.2.1",
-    "nodemailer": "^7.0.5"
+    "nodemailer": "^11.1.0"
+  },
+  "devDependencies": {
+    "mongodb-memory-server-core": "^12.1.0",
+    "postal-mime": "^4.3.0",
+    "smtp-server": "^3.23.1"
   }
 }

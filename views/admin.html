@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Stellar Web</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="admin.css" />
+</head>
+
+<body data-default-theme="dark">
+  <!-- Loaded first so the saved light/dark theme is applied before the page is drawn -->
+  <script src="shared.js"></script>
+
+  <header class="admin-header">
+    <h1>Appointment Dashboard</h1>
+    <div class="admin-actions">
+      <label class="switch" title="Dark mode">
+        <input type="checkbox" id="themeSwitch" role="switch" aria-label="Dark mode">
+        <span class="slider"></span>
+      </label>
+      <a class="btn btn-secondary" href="./index.html">View site</a>
+      <button type="button" class="btn" id="logoutBtn">Logout</button>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <p id="adminStatus" class="status" role="status" aria-live="polite"></p>
+    <p class="hint">Click an appointment to edit or delete it, or drag it to a new time.
+      <span id="timezoneNote"></span></p>
+
+    <!-- Calendar -->
+    <div id="calendar"></div>
+
+    <section class="panel" aria-labelledby="listTitle">
+      <div class="panel-head">
+        <h2 id="listTitle" tabindex="-1">All Appointments</h2>
+        <button type="button" class="btn btn-secondary" id="exportBtn">Export appointments (CSV)</button>
+      </div>
+      <div class="table-wrap" id="appointmentsTable"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="logsTitle">
+      <div class="panel-head">
+        <h2 id="logsTitle">Booking History</h2>
+        <div class="panel-buttons">
+          <button type="button" class="btn btn-secondary" id="showLogsBtn">Show booking logs</button>
+          <button type="button" class="btn btn-secondary" id="exportLogsBtn">Export logs (CSV)</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="logsTable"></div>
+    </section>
+  </main>
+
+  <div id="editModal" class="modal" hidden>
+    <form id="editForm" class="modal-card" role="dialog" aria-modal="true" aria-labelledby="editTitle" novalidate>
+      <h2 id="editTitle">Edit Appointment</h2>
+      <input id="edit-id" type="hidden">
+
+      <label for="edit-name">Name</label>
+      <input id="edit-name" type="text" maxlength="100" autocomplete="off" required>
+
+      <label for="edit-email">Email</label>
+      <input id="edit-email" type="email" maxlength="254" autocomplete="off" required>
+
+      <label for="edit-service">Service</label>
+      <select id="edit-service" required>
+        <option value="" disabled>Select Service</option>
+        <option value="Web Design">Web Design</option>
+        <option value="Development">Development</option>
+        <option value="SEO">SEO &amp; Analytics</option>
+      </select>
+
+      <label for="edit-date">Date</label>
+      <input id="edit-date" type="date" required>
+
+      <label for="edit-time">Time</label>
+      <input id="edit-time" type="time" required>
+
+      <p id="editError" class="status" role="alert"></p>
+
+      <div class="modal-buttons" id="editButtons">
+        <button type="submit" class="btn" id="saveBtn">Save</button>
+        <button type="button" class="btn btn-danger" id="deleteBtn">Delete</button>
+        <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+      </div>
+      <div class="confirm-row" id="deleteConfirm" hidden>
+        <p>Delete this appointment? This cannot be undone.</p>
+        <div class="modal-buttons">
+          <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Yes, delete</button>
+          <button type="button" class="btn btn-secondary" id="keepBtn">No, keep it</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Dashboard: data, list, edit window, logs and exports -->
+  <script src="admin.js"></script>
+
+  <!-- FullCalendar v5.11.3 comes from another server, so it is loaded after the dashboard:
+       if that server is slow, the list and the edit window already work. -->
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet"
+    integrity="sha384-39yVKLsD9lMelmY+ij49KZgE+Mfk6hjdUPNE8yKHqdMPceLXzhlCJAK81xlD5jDj" crossorigin="anonymous" />
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"
+    integrity="sha384-5/vsv56401Wf+RP3yE5/aIKW4wutk4nLY3HjueTXN0rA+DmweMtrYaN6RSjdv31b"
+    crossorigin="anonymous"></script>
+
+  <!-- Calendar view of the same data (must be last) -->
+  <script src="calendar.js"></script>
+</body>
+
+</html>

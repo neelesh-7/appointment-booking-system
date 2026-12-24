@@ -4,10 +4,7 @@ node_modules/
 # Environment variables (secrets: never commit)
 .env
 .env.*
-
-# Database files
-appointments.db
-*.sqlite
+!.env.example
 
 # Logs
 npm-debug.log*
@@ -21,3 +18,6 @@ build/
 # Mac / Windows generated files
 .DS_Store
 Thumbs.db
+
+# Local editor/assistant settings
+.claude/

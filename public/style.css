@@ -1,8 +1,14 @@
 :root {
+  color-scheme: light;
   --primary: #5a67d8;
+  --primary-dark: #4c58c4;
   --secondary: #2d3748;
   --light: #f7fafc;
   --dark: #1a202c;
+  --success: #087045;
+  --error: #c0392b;
+  /* Height of the sticky header; script.js measures the real value. */
+  --header-height: 86px;
 }
 
 * {
@@ -12,10 +18,29 @@
   font-family: 'Segoe UI', sans-serif;
 }
 
+html {
+  scroll-behavior: smooth;
+  /* Links to a section stop just below the sticky header instead of underneath it. */
+  scroll-padding-top: calc(var(--header-height) + 8px);
+}
+
 body {
   background-color: var(--light);
   color: var(--dark);
   line-height: 1.6;
+}
+
+/* Form controls use the page's font and size (16px also stops phones zooming in on focus). */
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .container {
@@ -29,7 +54,19 @@ body {
 header {
   background: var(--dark);
   color: white;
-  padding: 20px 0;
+  position: sticky;
+  top: 0;
+  width: 100%;
+  z-index: 1000;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+header .container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 20px;
 }
 
 .logo {
@@ -37,10 +74,15 @@ header {
   font-weight: bold;
 }
 
+nav {
+  margin-left: auto;
+}
+
 nav ul {
   list-style: none;
   display: flex;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 6px 20px;
 }
 
 nav a {
@@ -49,10 +91,12 @@ nav a {
   font-weight: 500;
 }
 
-header .container {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+nav a:hover {
+  text-decoration: underline;
+}
+
+header :focus-visible {
+  outline-color: #ffffff;
 }
 
 /* Hero */
@@ -68,18 +112,65 @@ header .container {
   margin-bottom: 10px;
 }
 
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+#hero :focus-visible {
+  outline-color: #ffffff;
+}
+
+/* Buttons */
 .btn {
+  display: inline-block;
   background: white;
   color: var(--primary);
   padding: 10px 20px;
+  border: 2px solid white;
   border-radius: 4px;
   font-weight: bold;
   text-decoration: none;
-  transition: background 0.3s;
+  cursor: pointer;
+  transition: background 0.3s, border-color 0.3s;
 }
 
 .btn:hover {
   background: #e2e8f0;
+  border-color: #e2e8f0;
+  color: var(--primary-dark);
+}
+
+.btn-outline {
+  background: transparent;
+  color: white;
+}
+
+.btn-outline:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: white;
+  color: white;
+}
+
+/* The buttons that submit a form sit on a light background, so they are filled. */
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: var(--primary-dark);
+  border-color: var(--primary-dark);
+  color: white;
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 /* Services */
@@ -87,6 +178,14 @@ header .container {
   padding: 60px 0;
   background: white;
   text-align: center;
+}
+
+#services h3,
+#contact h3,
+#booking h3,
+#calendar-section h3 {
+  font-size: 1.6rem;
+  margin-bottom: 20px;
 }
 
 .service-boxes {
@@ -100,8 +199,9 @@ header .container {
   background: var(--light);
   padding: 20px;
   border-radius: 6px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   width: 300px;
+  max-width: 100%;
 }
 
 /* Contact */
@@ -119,14 +219,37 @@ form {
   margin: auto;
 }
 
-input, textarea {
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.field label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
   padding: 12px;
   border-radius: 4px;
-  border: 1px solid #ccc;
+  border: 1px solid #718096;
+  background: white;
+  color: var(--dark);
 }
 
 textarea {
   resize: vertical;
+}
+
+.form-note {
+  font-size: 0.9rem;
+  color: #4a5568;
+  text-align: left;
 }
 
 /* Footer */
@@ -143,150 +266,145 @@ footer {
   text-align: center;
 }
 
-#booking select,
-#booking input {
-  width: 100%;
-  max-width: 500px;
-  margin: auto;
+/* Keeps its place while it is empty, so that nothing moves when the text arrives. */
+.form-note .timezone-note {
   display: block;
-  padding: 12px;
-  margin-bottom: 15px;
-  border-radius: 4px;
-  border: 1px solid #ccc;
+  min-height: 1.6em;
 }
 
+/* Messages shown under the forms and the calendar */
 .form-response {
-  color: green;
+  max-width: 500px;
+  margin: 12px auto 0;
+  min-height: 1.6em;
   font-weight: bold;
-  margin-top: 10px;
+  overflow-wrap: anywhere; /* a long email address must not widen the page */
+  scroll-margin-bottom: 12px;
 }
 
-.fc-toolbar-title {
-  width: 100%;
+.form-response.success {
+  color: var(--success);
+}
+
+.form-response.error {
+  color: var(--error);
+}
+
+/* Calendar */
+#calendar-section {
+  padding: 40px 0 60px;
   text-align: center;
-  font-weight: bold;
 }
 
-/* Calendar container styling */
+.calendar-hint {
+  color: #4a5568;
+}
+
 #calendar {
+  isolation: isolate; /* its own pop-up lists stay underneath the header */
   max-width: 1000px;
-  margin: 40px auto;
+  margin: 20px auto;
   background: #fff;
   border-radius: 8px;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
   padding: 20px;
+  text-align: left;
+
+  /* FullCalendar reads its colours from these variables. */
+  --fc-button-bg-color: #6a5acd;
+  --fc-button-border-color: #6a5acd;
+  --fc-button-hover-bg-color: #5848c2;
+  --fc-button-hover-border-color: #5848c2;
+  --fc-button-active-bg-color: #483d8b;
+  --fc-button-active-border-color: #483d8b;
+  --fc-event-bg-color: #6a5acd;
+  --fc-event-border-color: #6a5acd;
+  --fc-today-bg-color: #f0f8ff;
+  --fc-now-indicator-color: #e53e3e;
 }
 
-/* Dark mode */
-body.dark-mode #calendar {
-  background: #1e1e2f;
-  color: #e0e0e0;
-}
-
-/* Calendar header */
-.fc-toolbar-title {
+#calendar .fc-toolbar-title {
   font-size: 1.6rem;
   font-weight: bold;
   color: #333;
 }
 
-body.dark-mode .fc-toolbar-title {
-  color: #fff;
-}
-
-/* Calendar buttons */
-.fc-button {
-  background-color: #6a5acd;
-  border: none;
-  color: white;
-  padding: 6px 12px;
-  font-weight: 500;
-  border-radius: 5px;
-  transition: background-color 0.3s;
-}
-
-.fc-button:hover {
-  background-color: #5848c2;
-}
-
-.fc-button.fc-button-active {
-  background-color: #483d8b;
-}
-
-/* Event styling */
-.fc-event {
-  background-color: #6a5acd;
-  border: none;
-  color: white;
-  font-size: 0.9rem;
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-
-body.dark-mode .fc-event {
-  background-color: #7b68ee;
-}
-
-/* Time grid appearance */
-.fc-timegrid-slot-label {
-  color: #666;
-}
-
-body.dark-mode .fc-timegrid-slot-label {
-  color: #aaa;
-}
-
-.fc-col-header-cell-cushion {
+#calendar .fc-col-header-cell-cushion {
   font-weight: 600;
+  color: inherit;
+  text-decoration: none;
 }
 
-/* Today highlight */
-.fc-day-today {
-  background-color: #f0f8ff !important;
+#calendar .fc-daygrid-day-number {
+  color: inherit;
+  text-decoration: none;
 }
 
-body.dark-mode .fc-day-today {
-  background-color: #2a2a40 !important;
+#calendar .fc-timegrid-slot-label {
+  color: #4a5568;
 }
 
-@media (max-width: 768px) {
-  #calendar {
-    padding: 10px;
-    width: 100%;
-  }
-
-  .fc-toolbar-title {
-    font-size: 1.2rem;
-  }
-
-  .fc-button {
-    padding: 4px 8px;
-    font-size: 0.8rem;
-  }
+/* Days of the neighbouring months: quieter than this month's, but still readable. */
+#calendar .fc-day-other .fc-daygrid-day-top {
+  opacity: 0.7;
 }
 
-#calendar-section h2 {
-  text-align: center;
-  font-size: 2rem;
-  margin-bottom: 20px;
-  color: #333;
+#calendar .fc-button:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
-body.dark-mode #calendar-section h2 {
+#calendar .fc-timegrid-slot-lane,
+#calendar .fc-daygrid-day {
+  cursor: pointer;
+}
+
+#calendar .fc-event {
+  font-size: 0.85rem;
+  border-radius: 4px;
+  cursor: default;
+}
+
+/* Rows tall enough for a one-hour appointment to show its time and its full title. */
+#calendar .fc-timegrid-slot {
+  height: 2.6em;
+}
+
+#calendar .fc-toolbar {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Dark mode */
+:root:has(body.dark-mode) {
+  color-scheme: dark; /* the page's own scrollbar */
+}
+
+body.dark-mode {
+  color-scheme: dark;
+  background-color: #121212;
+  color: #e0e0e0;
+  --success: #5ad49a;
+  --error: #ff8a80;
+}
+
+body.dark-mode header,
+body.dark-mode footer {
+  background-color: #1e1e1e;
   color: #fff;
 }
 
-/* Base dark mode styles */
 body.dark-mode #hero {
-  background-color: #1e1e2f;
-}
-
-body.dark-mode .service {
   background-color: #1e1e2f;
 }
 
 body.dark-mode #services {
   background-color: #1e1e1e;
+}
+
+body.dark-mode .service {
+  background-color: #1e1e2f;
 }
 
 body.dark-mode #contact {
@@ -297,24 +415,29 @@ body.dark-mode #booking {
   background-color: #1e1e1e;
 }
 
-body.dark-mode {
-  background-color: #121212;
-  color: #e0e0e0;
-}
-
-body.dark-mode header,
-body.dark-mode footer {
-  background-color: #1e1e1e;
-  color: #fff;
-}
-
 body.dark-mode .container {
   background-color: transparent;
 }
 
 body.dark-mode .btn {
   background-color: #6a5acd;
+  border-color: #6a5acd;
   color: #fff;
+}
+
+body.dark-mode .btn:hover {
+  background-color: #5848c2;
+  border-color: #5848c2;
+}
+
+body.dark-mode .btn-outline {
+  background-color: transparent;
+  border-color: #fff;
+}
+
+body.dark-mode .btn-outline:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+  border-color: #fff;
 }
 
 body.dark-mode input,
@@ -322,76 +445,197 @@ body.dark-mode select,
 body.dark-mode textarea {
   background-color: #2a2a2a;
   color: #e0e0e0;
-  border: 1px solid #444;
+  border: 1px solid #8a8a8a;
+}
+
+body.dark-mode ::placeholder {
+  color: #a8a8a8;
+  opacity: 1;
 }
 
 body.dark-mode h1,
 body.dark-mode h2,
 body.dark-mode h3,
-body.dark-mode h4,
-body.dark-mode h5 {
+body.dark-mode h4 {
   color: #fff;
 }
 
-/* Dark mode for FullCalendar */
-body.dark-mode .fc {
-  background-color: #1e1e2f;
+body.dark-mode .form-note,
+body.dark-mode .calendar-hint {
+  color: #b5b5b5;
+}
+
+body.dark-mode :focus-visible {
+  outline-color: #a99bff;
+}
+
+body.dark-mode #calendar {
+  background: #1e1e2f;
   color: #e0e0e0;
+  --fc-page-bg-color: #1e1e2f;
+  --fc-neutral-bg-color: #2a2a40;
+  --fc-border-color: #3d3d55;
+  --fc-today-bg-color: #2a2a40;
+  --fc-button-bg-color: #6a5acd;
+  --fc-button-border-color: #6a5acd;
 }
 
-body.dark-mode .fc-toolbar-title,
-body.dark-mode .fc-col-header-cell-cushion {
+body.dark-mode #calendar .fc-toolbar-title {
   color: #fff;
 }
 
-body.dark-mode .fc-event {
-  background-color: #7b68ee;
-  color: white;
+body.dark-mode #calendar .fc-timegrid-slot-label {
+  color: #b5b5b5;
 }
 
-/* Toggle Switch Styles */
+body.dark-mode #calendar .fc-button:focus-visible {
+  outline-color: #a99bff;
+}
+
+/* Dark-mode switch (sits in the header) */
 .switch {
-  position: fixed;
-  top: 20px;
-  right: 20px;
+  position: relative;
   display: inline-block;
+  flex: none;
   width: 60px;
   height: 34px;
-  z-index: 1000;
 }
 
 .switch input {
+  position: absolute;
   opacity: 0;
-  width: 0;
-  height: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
 }
 
 .slider {
   position: absolute;
   cursor: pointer;
-  top: 0; left: 0;
-  right: 0; bottom: 0;
-  background-color: #ccc;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #a0aec0;
   transition: 0.4s;
   border-radius: 34px;
+  pointer-events: none;
 }
 
 .slider:before {
   position: absolute;
   content: "";
-  height: 26px; width: 26px;
-  left: 4px; bottom: 4px;
+  height: 26px;
+  width: 26px;
+  left: 4px;
+  bottom: 4px;
   background-color: white;
   transition: 0.4s;
   border-radius: 50%;
 }
 
 /* Toggled ON */
-input:checked + .slider {
+.switch input:checked + .slider {
   background-color: #6a5acd;
 }
 
-input:checked + .slider:before {
+.switch input:checked + .slider:before {
   transform: translateX(26px);
 }
 
+.switch input:focus-visible + .slider {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* Small screens */
+@media (max-width: 768px) {
+  #hero {
+    padding: 70px 20px;
+  }
+
+  #hero h2 {
+    font-size: 28px;
+  }
+
+  #calendar {
+    padding: 10px;
+  }
+
+  #calendar .fc-toolbar-title {
+    font-size: 1.1rem;
+  }
+
+  #calendar .fc-button {
+    padding: 4px 8px;
+    font-size: 0.8rem;
+  }
+}
+
+/* Phones: logo and dark-mode switch on the first row, the links underneath. */
+@media (max-width: 600px) {
+  nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  nav ul {
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 14px;
+  }
+
+  .logo {
+    font-size: 22px;
+  }
+
+  nav ul {
+    gap: 4px 14px;
+    font-size: 0.95rem;
+  }
+
+  .switch {
+    width: 50px;
+    height: 28px;
+  }
+
+  .slider:before {
+    height: 20px;
+    width: 20px;
+  }
+
+  .switch input:checked + .slider:before {
+    transform: translateX(22px);
+  }
+}
+
+/* Windows contrast themes remove background colours, which would hide the switch. */
+@media (forced-colors: active) {
+  .slider {
+    border: 2px solid ButtonText;
+  }
+
+  .slider:before {
+    left: 2px;
+    bottom: 2px;
+    background-color: ButtonText;
+    forced-color-adjust: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  * {
+    transition: none !important;
+  }
+}
