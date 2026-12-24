@@ -1,149 +1,83 @@
-import dotenv from 'dotenv';
-import { getLogs } from './db.js';
-dotenv.config();
+import { config } from './config.js';
+import { connectDB, disconnectDB } from './db.js';
+import { isEmailConfigured } from './email.js';
+import { sendDueReminders } from './reminders.js';
+import { createApp } from './app.js';
 
-import cron from 'node-cron';
-import express from 'express';
-import bodyParser from 'body-parser';
-import cors from 'cors';
+const REMINDER_CHECK_MS = 5 * 60 * 1000;
+// How long a stopping server waits for work that is under way.
+const SHUTDOWN_MS = 8000;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-import {
-  insertAppointment,
-  deleteAppointment,
-  updateAppointment,
-  isSlotTaken,
-  getAppointments,
-  logAction,
-  initDB,
-  getDB
-} from './db.js';
-
-import {
-  sendConfirmationEmail,
-  sendReminderEmail
-} from './email.js';
-
-await initDB();
-const db = getDB();
-
-const app = express();
-const PORT = process.env.PORT || 3000;
-
-app.use(cors());
-app.use(bodyParser.json());
-app.use(express.static('public'));
-
-// 🔐 Admin login check (x-logged-in header)
-function isAuthorized(req, res, next) {
-  const loggedIn = req.headers['x-logged-in'];
-  if (loggedIn === 'true') {
-    next();
-  } else {
-    res.status(401).json({ message: 'Unauthorized' });
-  }
+if (!config.mongoUri) {
+  console.error('❌ MONGO_URI is not set. Copy .env.example to .env and fill it in.');
+  process.exit(1);
 }
 
-// 🟢 Create new appointment
-app.post('/api/appointments', async (req, res) => {
-  const { name, email, service, date, time } = req.body;
+try {
+  await connectDB(config.mongoUri);
+  console.log('✅ MongoDB connected');
+} catch (err) {
+  console.error('❌ Could not connect to MongoDB:', err.message);
+  process.exit(1);
+}
 
+if (!config.adminPassword) console.warn('⚠️  ADMIN_PASSWORD is not set: admin login is disabled.');
+if (!isEmailConfigured()) console.warn('⚠️  Email is not configured: confirmations, reminders and contact messages will not be sent.');
+if (config.timezoneIsDefault) console.warn(`⚠️  TIMEZONE is not set: appointment times are treated as ${config.timezone} (this computer's timezone).`);
+
+const app = createApp();
+const server = app.listen({ port: config.port, host: config.host || undefined }, (err) => {
+  if (err) {
+    console.error(err.code === 'EADDRINUSE' ? `❌ Port ${config.port} is already in use.` : `❌ Server error: ${err.message}`);
+    process.exit(1);
+  }
+  console.log(`✅ Server running on http://localhost:${config.port} (appointment times are in ${config.timezone})`);
+});
+
+// The answer that is under way on each connection (the last one, if several were asked for at once).
+let stopping = false;
+const answering = new Map();
+const closeAfterwards = (res) => { if (!res.headersSent) res.setHeader('Connection', 'close'); };
+server.on('connection', (socket) => socket.on('close', () => answering.delete(socket)));
+server.on('request', ({ socket }, res) => {
+  answering.set(socket, res);
+  res.on('close', () => { if (answering.get(socket) === res) answering.delete(socket); });
+  if (stopping) closeAfterwards(res);
+});
+
+// 🕓 Reminder check: once at startup, then every five minutes.
+// A plain timer is used on purpose: the check works on a time window, so it does not
+// matter exactly when it runs, and it never depends on the clock changing for daylight saving.
+let runningCheck = null;
+async function checkReminders() {
   try {
-    const slotTaken = await isSlotTaken(service, date, time);
-    if (slotTaken) {
-      return res.status(409).json({ error: 'Slot already booked' });
-    }
-
-    const appointmentId = await insertAppointment(name, email, service, date, time);
-    console.log(`Appointment saved with ID: ${appointmentId}`);
-
-
-    try {
-      await sendConfirmationEmail({ email, name, service, date, time });
-      console.log('Confirmation email sent successfully.');
-    } catch (emailError) {
-      console.error('Error sending confirmation email:', emailError);
-    }
-
-    res.json({ success: true, appointmentId });
+    const { sent, failed } = await sendDueReminders({ stopping: () => stopping });
+    if (sent || failed) console.log(`⏰ Reminders: ${sent} sent, ${failed} failed`);
   } catch (err) {
-    console.error('Error booking appointment:', err);
-    res.status(500).json({ error: 'Internal server error' });
+    console.error('Reminder check failed:', err.message);
   }
-});
+}
+function startReminderCheck() {
+  runningCheck ??= checkReminders().finally(() => { runningCheck = null; });
+}
+const reminderTimer = setInterval(startReminderCheck, REMINDER_CHECK_MS);
+startReminderCheck();
 
-
-// 🟡 Update appointment
-app.put('/api/appointments/:id', async (req, res) => {
-  const { name, service, date, time } = req.body;
-  await updateAppointment(req.params.id, name, service, date, time);
-  await logAction('edit', req.params.id);
-  res.sendStatus(200);
-});
-
-// 🔴 Delete appointment
-app.delete('/api/appointments/:id', async (req, res) => {
-  await deleteAppointment(req.params.id);
-  await logAction('delete', req.params.id);
-  res.sendStatus(200);
-});
-
-// 🕓 Cron job for 24-hour reminders
-cron.schedule('0 * * * *', async () => {
-  console.log('⏰ Running hourly reminder check...');
-  const now = new Date();
-  const appointments = await getAppointments();
-
-  for (const app of appointments) {
-    const appointmentTime = new Date(`${app.date}T${app.time}`);
-    const hoursUntil = (appointmentTime - now) / 1000 / 3600;
-    if (hoursUntil > 23.9 && hoursUntil < 24.1) {
-      console.log(`📧 Sending reminder to ${app.email} for ${appointmentTime}`);
-      await sendReminderEmail(app);
-    }
-  }
-});
-
-// 🔐 Protected: View all appointments
-app.get('/api/appointments', isAuthorized, async (req, res) => {
-  const rows = await getAppointments();
-  res.json(rows);
-});
-
-// 🔐 Protected: View booking history/logs
-app.get('/api/logs', isAuthorized, async (req, res) => {
-  const logs = await getLogs();
-  res.json(logs);
-});
-
-// 🔐 Admin login
-app.post('/api/login', (req, res) => {
-  const { password } = req.body;
-  if (password === process.env.ADMIN_PASSWORD) {
-    res.json({ message: 'Logged in' });
-  } else {
-    res.status(401).json({ message: 'Incorrect password' });
-  }
-});
-
-// 🟢 Public route: return booked slots without personal info
-app.get('/api/public-appointments', async (req, res) => {
-  const rows = await getAppointments();
-  const publicView = rows.map(({ service, date, time }) => ({
-    service, date, time
-  }));
-  res.json(publicView);
-});
-
-// Public route: return booked slots without personal info
-app.get('/api/appointments/public', async (req, res) => {
-  const rows = await getAppointments();
-  // Return anonymized data: only service, date, and time
-  const publicView = rows.map(({ service, date, time }) => ({
-    service,
-    date,
-    time
-  }));
-  res.json(publicView);
-});
-
-app.listen(PORT, () => console.log(`✅ Server running on http://localhost:${PORT}`));
+// Requests that are being answered, and a reminder that is being sent, are finished first.
+// Otherwise a visitor could see an error for a booking that was saved, or a customer could
+// get the same reminder again after the restart.
+async function shutdown() {
+  if (stopping) return;
+  stopping = true;
+  clearInterval(reminderTimer);
+  // Closes unused connections now, and the others after the answer they are waiting for.
+  server.close();
+  answering.forEach(closeAfterwards);
+  const deadline = Date.now() + SHUTDOWN_MS;
+  while ((answering.size || runningCheck) && Date.now() < deadline) await sleep(50);
+  await disconnectDB().catch(() => {});
+  process.exit(0);
+}
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);

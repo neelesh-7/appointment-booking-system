@@ -4,127 +4,153 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Stellar Web: web design, development and SEO. Book an appointment online." />
     <title>Stellar Web</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="style.css" />
 </head>
 
 <body>
+    <!-- Loaded first so the saved light/dark theme is applied before the page is drawn -->
+    <script src="shared.js"></script>
 
     <header>
         <div class="container">
             <h1 class="logo">Stellar</h1>
-            <nav>
+            <nav aria-label="Main">
                 <ul>
                     <li><a href="#hero">Home</a></li>
                     <li><a href="#services">Services</a></li>
                     <li><a href="#contact">Contact</a></li>
+                    <li><a href="#booking">Book</a></li>
                 </ul>
             </nav>
+            <label class="switch" title="Dark mode">
+                <input type="checkbox" id="darkModeToggle" role="switch" aria-label="Dark mode">
+                <span class="slider"></span>
+            </label>
         </div>
     </header>
 
-    <label class="switch">
-        <input type="checkbox" id="darkModeToggle">
-        <span class="slider"></span>
-    </label>
-
-
-    <section id="hero">
-        <div class="container">
-            <h2>Shine Bright with Stellar Web Solutions</h2>
-            <p>Designing Tomorrow’s Web, Today.</p><br>
-            <a href="#contact" class="btn">Get Started</a>
-        </div>
-    </section>
-
-    <section id="services">
-        <div class="container">
-            <h3>Our Services</h3>
-            <div class="service-boxes">
-                <div class="service">
-                    <h4>Web Design</h4>
-                    <p>Responsive and beautiful UI/UX design that converts.</p>
-                </div>
-                <div class="service">
-                    <h4>Development</h4>
-                    <p>Robust frontend + backend solutions built to scale.</p>
-                </div>
-                <div class="service">
-                    <h4>SEO & Analytics</h4>
-                    <p>Optimize your presence and measure what matters.</p>
+    <main>
+        <section id="hero">
+            <div class="container">
+                <h2>Shine Bright with Stellar Web Solutions</h2>
+                <p>Designing Tomorrow’s Web, Today.</p>
+                <div class="hero-actions">
+                    <a href="#booking" class="btn">Book an Appointment</a>
+                    <a href="./login.html" class="btn btn-outline">Admin Login</a>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <section id="contact">
-        <div class="container">
-            <h3>Contact Us</h3>
-            <form id="contactForm">
-                <input type="text" name="name" placeholder="Your Name" required />
-                <input type="email" name="email" placeholder="Your Email" required />
-                <textarea name="message" placeholder="Your Message" required></textarea>
-                <button type="submit" class="btn">Send Message</button>
-            </form>
-        </div>
-    </section>
+        <section id="services">
+            <div class="container">
+                <h3>Our Services</h3>
+                <div class="service-boxes">
+                    <div class="service">
+                        <h4>Web Design</h4>
+                        <p>Responsive and beautiful UI/UX design that converts.</p>
+                    </div>
+                    <div class="service">
+                        <h4>Development</h4>
+                        <p>Robust frontend + backend solutions built to scale.</p>
+                    </div>
+                    <div class="service">
+                        <h4>SEO &amp; Analytics</h4>
+                        <p>Optimize your presence and measure what matters.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-    <section id="booking">
-        <div class="container">
-            <h3>Book an Appointment</h3>
-            <form id="bookingForm">
-                <input type="text" name="fullname" placeholder="Full Name" required />
-                <input type="email" name="email" placeholder="Email" required />
-                <select name="service" required>
-                    <option value="">Select Service</option>
-                    <option value="Web Design">Web Design</option>
-                    <option value="Development">Development</option>
-                    <option value="SEO">SEO & Analytics</option>
-                </select>
-                <input type="date" name="date" required />
-                <input type="time" name="time" required />
-                <button type="submit" class="btn">Book Now</button>
-            </form>
-            <p id="bookingResponse" class="form-response"></p>
-        </div>
-    </section>
+        <section id="contact">
+            <div class="container">
+                <h3>Contact Us</h3>
+                <form id="contactForm" novalidate>
+                    <div class="field">
+                        <label for="contact-name">Your name</label>
+                        <input type="text" id="contact-name" name="name" placeholder="Your Name" maxlength="100"
+                            autocomplete="name" required />
+                    </div>
+                    <div class="field">
+                        <label for="contact-email">Your email</label>
+                        <input type="email" id="contact-email" name="email" placeholder="Your Email" maxlength="254"
+                            autocomplete="email" required />
+                    </div>
+                    <div class="field">
+                        <label for="contact-message">Your message</label>
+                        <textarea id="contact-message" name="message" placeholder="Your Message" rows="5"
+                            maxlength="2000" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Send Message</button>
+                </form>
+                <p id="contactResponse" class="form-response" role="status" aria-live="polite"></p>
+            </div>
+        </section>
 
-    <section id="calendar-section">
-        <div class="container">
-            <h2>Booked Slots Calendar</h2>
-            <div id="calendar"></div>
-        </div>
-    </section>
+        <section id="booking">
+            <div class="container">
+                <h3>Book an Appointment</h3>
+                <form id="bookingForm" novalidate>
+                    <div class="field">
+                        <label for="booking-name">Full name</label>
+                        <input type="text" id="booking-name" name="fullname" placeholder="Full Name" maxlength="100"
+                            autocomplete="name" required />
+                    </div>
+                    <div class="field">
+                        <label for="booking-email">Email</label>
+                        <input type="email" id="booking-email" name="email" placeholder="Email" maxlength="254"
+                            autocomplete="email" required />
+                    </div>
+                    <div class="field">
+                        <label for="booking-service">Service</label>
+                        <select id="booking-service" name="service" required>
+                            <option value="">Select Service</option>
+                            <option value="Web Design">Web Design</option>
+                            <option value="Development">Development</option>
+                            <option value="SEO">SEO &amp; Analytics</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="booking-date">Preferred date</label>
+                        <input type="date" id="booking-date" name="date" required />
+                    </div>
+                    <div class="field">
+                        <label for="booking-time">Preferred time</label>
+                        <input type="time" id="booking-time" name="time" required />
+                    </div>
+                    <p class="form-note">Each appointment lasts one hour. <span class="timezone-note"></span></p>
+                    <button type="submit" class="btn btn-primary">Book Now</button>
+                </form>
+                <p id="bookingResponse" class="form-response" role="status" aria-live="polite"></p>
+            </div>
+        </section>
+
+        <section id="calendar-section">
+            <div class="container">
+                <h3>Booked Slots Calendar</h3>
+                <p class="calendar-hint">Click a free time to start a booking. <span class="timezone-note"></span></p>
+                <div id="calendar"></div>
+                <p id="calendarMessage" class="form-response" role="status" aria-live="polite"></p>
+            </div>
+        </section>
+    </main>
 
     <footer>
-        <p>&copy; 2025 Stellar Web. All rights reserved.</p>
+        <p>&copy; <span id="year">2025</span> Stellar Web. All rights reserved.</p>
     </footer>
-
-    <script>
-        const toggle = document.getElementById('darkModeToggle');
-        const isDark = localStorage.getItem('darkMode') === 'true';
-
-        if (isDark) {
-            document.body.classList.add('dark-mode');
-            toggle.checked = true;
-        }
-
-        toggle.addEventListener('change', () => {
-            document.body.classList.toggle('dark-mode');
-            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
-        });
-    </script>
-
-
 
     <script src="script.js"></script>
 
-    <!-- ✅ Use this version -->
-    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet" />
-    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
-
-    <!-- ✅ Your calendar logic (must be last) -->
-    <script src="calendar-public.js" defer></script>
+    <!-- The calendar comes from another server, so it is loaded last: if that server is slow,
+         the page and its forms already work. -->
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet"
+        integrity="sha384-39yVKLsD9lMelmY+ij49KZgE+Mfk6hjdUPNE8yKHqdMPceLXzhlCJAK81xlD5jDj" crossorigin="anonymous" />
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"
+        integrity="sha384-5/vsv56401Wf+RP3yE5/aIKW4wutk4nLY3HjueTXN0rA+DmweMtrYaN6RSjdv31b"
+        crossorigin="anonymous"></script>
+    <script src="calendar-public.js"></script>
 </body>
 
 </html>
