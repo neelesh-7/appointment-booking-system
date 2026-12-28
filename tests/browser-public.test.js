@@ -96,14 +96,17 @@ const promise = () => { let resolve; const waiting = new Promise((done) => { res
 // --- People and dates ------------------------------------------------------------------------
 // Every booking gets a day of its own, so that tests running side by side never clash.
 // The first two days are kept for the phone tests, which can only turn one day at a time, and
-// one weekend for a booking that runs past midnight.
-const saturday = [3, 4, 5, 6, 7, 8, 9].map((days) => dateInDays(days)).find((date) => new Date(date).getUTCDay() === 6);
+// one weekend for a booking that runs past midnight. Days are counted from when the tests
+// started, so a run that goes past midnight does not hand out the same day twice.
+const STARTED = new Date();
+const day = (n) => dateInDays(n, STARTED);
+const saturday = [3, 4, 5, 6, 7, 8, 9].map((days) => day(days)).find((date) => new Date(date).getUTCDay() === 6);
 const sunday = new Date(Date.parse(saturday) + 86400000).toISOString().slice(0, 10);
 let lastDay = 2;
 let people = 0;
 function newDay() {
-  do lastDay += 1; while ([saturday, sunday].includes(dateInDays(lastDay)));
-  return dateInDays(lastDay);
+  do lastDay += 1; while ([saturday, sunday].includes(day(lastDay)));
+  return day(lastDay);
 }
 function person(details = {}) {
   people += 1;
@@ -1003,7 +1006,7 @@ describe('the public page in a browser', { skip: browserFile ? false : whyNoBrow
     test(`${width} pixels wide: a free time is booked by tapping it in the day view`, withCalendar, async (t) => {
       const page = await open(t, { width, height: 700, mobile: true });
       await page.cdp('Emulation.setTouchEmulationEnabled', { enabled: true });
-      const ann = person({ date: dateInDays(index + 1), service: 'SEO', time: '12:00' });
+      const ann = person({ date: day(index + 1), service: 'SEO', time: '12:00' });
       const { x, y } = await slot(page, ann.date, ann.time);
       await page.cdp('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
       await page.cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });

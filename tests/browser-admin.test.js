@@ -38,10 +38,12 @@ async function downloadCalendar() {
   }
 }
 
-// --- Dates: most tests use next week, so that every day is in the future and in one week ---
+// --- Dates: most tests use next week, so that every day is in the future and in one week.
+// On a Saturday it is the week after that, because next week could begin during the tests ---
 const addDays = (date, n) => new Date(Date.parse(date) + n * 86400000).toISOString().slice(0, 10);
 const TODAY = dateInDays(0);
-const nextWeek = (weekday) => addDays(TODAY, 7 - new Date(TODAY).getUTCDay() + weekday);
+const daysToSunday = 7 - new Date(TODAY).getUTCDay();
+const nextWeek = (weekday) => addDays(TODAY, (daysToSunday > 1 ? daysToSunday : 8) + weekday);
 const [SUN, MON, TUE, WED, THU, FRI, SAT] = [0, 1, 2, 3, 4, 5, 6].map(nextWeek);
 
 // "14:30" -> "2:30pm", as the calendar writes it
@@ -155,6 +157,17 @@ async function refusedThenEscape(page, message) {
   await settled(page);
   assert.equal(await editorIsOpen(page), false);
 }
+// Turns the week view until the week that the tests use is on screen.
+async function turnToNextWeek(page) {
+  const firstDay = () => document.querySelector('.fc-timegrid-col[data-date]').dataset.date;
+  for (let shown = await page.run(firstDay); shown < SUN;) {
+    await page.click('.fc-next-button');
+    shown = await page.waitFor((before) => {
+      const { date } = document.querySelector('.fc-timegrid-col[data-date]').dataset;
+      return date !== before && date;
+    }, shown);
+  }
+}
 const scrollCalendarTo = (page, time) => page.run((t) => {
   window.scrollTo(0, 0);
   const row = document.querySelector(`.fc-timegrid-slot-lane[data-time="${t}:00"]`);
@@ -252,8 +265,7 @@ async function startRig(name) {
       const page = await rig.open('/admin.html', settings);
       await page.waitFor(() => document.getElementById('appointmentsTable').childElementCount);
       if (await page.run(() => Boolean(document.querySelector('.fc-timeGridWeek-view')))) {
-        await page.click('.fc-next-button');
-        await page.waitFor((date) => document.querySelector(`.fc-timegrid-col[data-date="${date}"]`), SUN);
+        await turnToNextWeek(page);
       }
       return page;
     },
@@ -773,7 +785,8 @@ describe('login and dashboard in a browser', { concurrency: true, timeout: 18000
 
     // Finding S18
     test('the list does not move when the calendar arrives late', needsCalendar, async () => {
-      await rig.book({ name: 'Ava', service: 'SEO', date: TODAY, time: '10:00' });
+      const today = dateInDays(0); // not TODAY: a phone shows this one day, and midnight may have passed
+      await rig.book({ name: 'Ava', service: 'SEO', date: today, time: '10:00' });
       await Promise.all([1280, 375].map(async (width) => {
         const files = Promise.withResolvers();
         const page = await rig.dashboard({ width, mobile: width < 768, waitForLoad: false, calendar: async (file) => { await files.promise; return calendarFiles.get(file); } });
@@ -781,7 +794,7 @@ describe('login and dashboard in a browser', { concurrency: true, timeout: 18000
         const before = await top();
         assert.equal(await page.run(() => Boolean(document.querySelector('.fc-event'))), false, 'the calendar is not there yet');
         files.resolve();
-        await shows(page, `${TODAY} 10:00am Ava – SEO & Analytics`);
+        await shows(page, `${today} 10:00am Ava – SEO & Analytics`);
         assert.equal(await top(), before, `the first Edit button at ${width} px`);
       }));
     });
@@ -1517,6 +1530,7 @@ describe('login and dashboard in a browser', { concurrency: true, timeout: 18000
       page.answer = (request) => (request.method === 'PUT' ? answers[moves++].promise : null);
       await scrollCalendarTo(page, '08:00');
       await dragInWeek(page, [TUE, '09:00'], [WED, '12:00']);
+      await shows(page, `${WED} 12:00pm Dan – Web Design`);
       await dragInWeek(page, [WED, '12:00'], [THU, '14:00']);
       await becomes(() => changesSent(page), [{ date: WED, time: '12:00' }, { date: THU, time: '14:00' }]);
       await watch(page, 'Dan');
@@ -1556,7 +1570,7 @@ describe('login and dashboard in a browser', { concurrency: true, timeout: 18000
       const page = await rig.dashboard({ media: { 'prefers-reduced-motion': 'reduce' } });
       await scrollCalendarTo(page, '08:00');
       await page.drag(await slot(page, TUE, '10:00'), { x: 20, y: 500 });
-      await page.waitFor(() => !document.querySelector('.fc-event-mirror, body > .fc-event'));
+      await page.waitFor(() => !document.querySelector('.fc-event-mirror, .fc-event-dragging'));
       await shows(page, `${TUE} 10:00am Ava – SEO & Analytics`);
       assert.deepEqual(changesSent(page), []);
       assert.equal((await (await rig.otherDevice()).put(`/api/appointments/${ava}`, { date: WED, time: '14:00' })).status, 200);
@@ -1890,7 +1904,7 @@ describe('login and dashboard in a browser', { concurrency: true, timeout: 18000
       resolve();
       if (!calendarFiles) return;
       await page.waitFor(() => document.querySelector('.fc-timegrid-col'));
-      await page.click('.fc-next-button');
+      await turnToNextWeek(page);
       await shows(page, `${TUE} 3:00pm Ava – SEO & Analytics`);
     });
   });

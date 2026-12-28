@@ -205,11 +205,23 @@ function makeEnv({ apps, mail, db }) {
   return env;
 }
 
+// Books like a customer who is told to try again. With hundreds of bookings at once on a busy
+// computer, the last ones can wait longer than the server allows. That answer may only come
+// after the full wait: sooner it is returned, and counts as a failure.
+const BUSY = 'The booking system is busy. Please try again in a moment.';
+const LONGEST_WAIT_MS = 10_000;
+async function bookPatiently(visitor, req) {
+  for (let attempt = 1; ; attempt += 1) {
+    const { res, ms } = await timed(() => visitor.post('/api/appointments', req));
+    const waitedInVain = res.status === 503 && res.data?.error === BUSY && ms >= LONGEST_WAIT_MS;
+    if (!waitedInVain || attempt === 5) return res;
+  }
+}
+
 // Sends every booking at the same instant, spread round-robin over the given visitors
 // (one visitor per server process).
 function fireBookings(visitors, reqs) {
-  return fire(reqs.map((req, i) => () => visitors[i % visitors.length]
-    .post('/api/appointments', req)
+  return fire(reqs.map((req, i) => () => bookPatiently(visitors[i % visitors.length], req)
     .then((res) => ({ req, res, proc: i % visitors.length }))));
 }
 
